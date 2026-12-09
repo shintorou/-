@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ゼロからわかる三角関数 ステップ学習サイト</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #182230;
+      --muted: #5b677a;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --sin: #e11d48;
+      --cos: #0284c7;
+      --tan: #d97706;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --border: #e2e8f0;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px 14px 56px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* ナビゲーションタブ */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+
+    /* 単位円シミュレーター */
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 14px;
+    }
+
+    canvas {
+      max-width: 100%;
+      background: #fafcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .angle-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: var(--accent-soft);
+      border-color: #93c5fd;
+    }
+
+    .slider-row {
+      width: 100%;
+      margin: 8px 0 14px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .readout-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .readout-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .readout-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .tip-box {
+      margin-top: 14px;
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+
+    /* クイズUI */
+    .stage-select {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .stage-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stage-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #93c5fd;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+    }
+
+    .quiz-q {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 10px 0 16px;
+      line-height: 1.6;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    @media (min-width: 560px) {
+      .choices {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .choice-btn.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    .choice-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-soft); color: #065f46; }
+    .feedback.ng { background: var(--danger-soft); color: #991b1b; }
+
+    .primary-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* チートシート */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>三角関数 ステップ攻略サイト</h1>
+      <p class="subtitle">「単位円でイメージ → 4択で反復」で基礎を固めよう</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabSim" type="button">1. 動く単位円</button>
+      <button class="tab-btn" id="tabQuiz" type="button">2. 4択ドリル</button>
+      <button class="tab-btn" id="tabSheet" type="button">3. 公式・値まとめ</button>
+    </div>
+
+    <!-- パネル1：動く単位円 -->
+    <section class="panel" id="panelSim">
+      <div class="canvas-wrap">
+        <canvas id="unitCircle" width="320" height="320"></canvas>
+      </div>
+
+      <div class="angle-presets">
+        <button class="preset-btn" data-deg="0" type="button">0 (0°)</button>
+        <button class="preset-btn" data-deg="30" type="button">π/6 (30°)</button>
+        <button class="preset-btn" data-deg="45" type="button">π/4 (45°)</button>
+        <button class="preset-btn" data-deg="60" type="button">π/3 (60°)</button>
+        <button class="preset-btn" data-deg="90" type="button">π/2 (90°)</button>
+        <button class="preset-btn" data-deg="120" type="button">2π/3 (120°)</button>
+        <button class="preset-btn" data-deg="135" type="button">3π/4 (135°)</button>
+        <button class="preset-btn" data-deg="150" type="button">5π/6 (150°)</button>
+        <button class="preset-btn" data-deg="180" type="button">π (180°)</button>
+        <button class="preset-btn" data-deg="240" type="button">4π/3 (240°)</button>
+        <button class="preset-btn" data-deg="315" type="button">7π/4 (315°)</button>
+      </div>
+
+      <div class="slider-row">
+        <input type="range" id="angleSlider" min="0" max="360" step="15" value="30" />
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout-card">
+          <div class="readout-label">角度 θ（度数 / 弧度）</div>
+          <div class="readout-val" id="angleOut">30° / π/6</div>
+        </div>
+        <div class="readout-card">
+          <div class="readout-label" style="color: var(--sin);">sin θ（縦の高さ・y座標）</div>
+          <div class="readout-val" style="color: var(--sin);" id="sinOut">1/2 (0.50)</div>
+        </div>
+        <div class="readout-card">
+          <div class="readout-label" style="color: var(--cos);">cos θ（横の位置・x座標）</div>
+          <div class="readout-val" style="color: var(--cos);" id="cosOut">√3/2 (0.87)</div>
+        </div>
+        <div class="readout-card">
+          <div class="readout-label" style="color: var(--tan);">tan θ（傾き = sin/cos）</div>
+          <div class="readout-val" style="color: var(--tan);" id="tanOut">1/√3 (0.58)</div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <strong>ここだけ覚えればOK！</strong><br>
+        ・<span style="color:var(--cos);font-weight:700;">cos θ</span> は<strong>横（x座標）</strong> → 右ならプラス、左ならマイナス<br>
+        ・<span style="color:var(--sin);font-weight:700;">sin θ</span> は<strong>縦（y座標）</strong> → 上ならプラス、下ならマイナス
+      </div>
+    </section>
+
+    <!-- パネル2：4択ドリル -->
+    <section class="panel hidden" id="panelQuiz">
+      <div class="stage-select">
+        <button class="stage-btn active" data-stage="all" type="button">全範囲ミックス</button>
+        <button class="stage-btn" data-stage="radian" type="button">Step1: 弧度法</button>
+        <button class="stage-btn" data-stage="value" type="button">Step2: sin・cos・tanの値</button>
+        <button class="stage-btn" data-stage="eq" type="button">Step3: 相互関係・方程式</button>
+      </div>
+
+      <div id="quizPlay">
+        <div class="quiz-top">
+          <span class="badge" id="qProgress">第 1 問</span>
+          <span id="qScore">正解：0</span>
+        </div>
+        <div class="quiz-q" id="qText"></div>
+        <div class="choices" id="qChoices"></div>
+        <div class="feedback" id="qFeedback"></div>
+        <button class="primary-btn hidden" id="nextBtn" type="button">次の問題へ</button>
+      </div>
+
+      <div id="quizEnd" class="hidden" style="text-align:center; padding: 14px 4px;">
+        <span class="badge">セット完了！</span>
+        <h2 id="endScore" style="color:var(--accent); margin: 10px 0 6px;"></h2>
+        <p id="endMsg" style="color:var(--muted); font-size:0.9rem;"></p>
+        <button class="primary-btn" id="retryBtn" type="button">もう一度チャレンジする</button>
+      </div>
+    </section>
+
+    <!-- パネル3：公式・値まとめ -->
+    <section class="panel hidden" id="panelSheet">
+      <h3 style="margin-top:0;">よく使う有名角の表</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>θ</th>
+            <th>0</th>
+            <th>π/6 (30°)</th>
+            <th>π/4 (45°)</th>
+            <th>π/3 (60°)</th>
+            <th>π/2 (90°)</th>
+            <th>π (180°)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>sin θ</strong></td>
+            <td>0</td>
+            <td>1/2</td>
+            <td>√2/2</td>
+            <td>√3/2</td>
+            <td>1</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>cos θ</strong></td>
+            <td>1</td>
+            <td>√3/2</td>
+            <td>√2/2</td>
+            <td>1/2</td>
+            <td>0</td>
+            <td>-1</td>
+          </tr>
+          <tr>
+            <td><strong>tan θ</strong></td>
+            <td>0</td>
+            <td>1/√3</td>
+            <td>1</td>
+            <td>√3</td>
+            <td>なし</td>
+            <td>0</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:18px;">絶対に使う基本公式3つ</h3>
+      <div class="tip-box" style="margin-top:8px;">
+        1. <strong>tan θ = sin θ / cos θ</strong><br>
+        2. <strong>sin²θ + cos²θ = 1</strong><br>
+        3. <strong>1 + tan²θ = 1 / cos²θ</strong>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // タブ切り替え
+    const tabs = [
+      { btn: document.getElementById("tabSim"), panel: document.getElementById("panelSim") },
+      { btn: document.getElementById("tabQuiz"), panel: document.getElementById("panelQuiz") },
+      { btn: document.getElementById("tabSheet"), panel: document.getElementById("panelSheet") }
+    ];
+
+    tabs.forEach((t) => {
+      t.btn.addEventListener("click", () => {
+        tabs.forEach((x) => {
+          x.btn.classList.remove("active");
+          x.panel.classList.add("hidden");
+        });
+        t.btn.classList.add("active");
+        t.panel.classList.remove("hidden");
+      });
+    });
+
+    // 単位円描画
+    const canvas = document.getElementById("unitCircle");
+    const ctx = canvas.getContext("2d");
+    const slider = document.getElementById("angleSlider");
+    const angleOut = document.getElementById("angleOut");
+    const sinOut = document.getElementById("sinOut");
+    const cosOut = document.getElementById("cosOut");
+    const tanOut = document.getElementById("tanOut");
+
+    const exactTable = {
+      0:   { rad: "0",     sin: "0",     cos: "1",     tan: "0" },
+      15:  { rad: "π/12",  sin: "約0.26", cos: "約0.97", tan: "約0.27" },
+      30:  { rad: "π/6",   sin: "1/2",   cos: "√3/2",  tan: "1/√3" },
+      45:  { rad: "π/4",   sin: "√2/2",  cos: "√2/2",  tan: "1" },
+      60:  { rad: "π/3",   sin: "√3/2",  cos: "1/2",   tan: "√3" },
+      75:  { rad: "5π/12", sin: "約0.97", cos: "約0.26", tan: "約3.73" },
+      90:  { rad: "π/2",   sin: "1",     cos: "0",     tan: "定義なし" },
+      105: { rad: "7π/12", sin: "約0.97", cos: "約-0.26",tan: "約-3.73" },
+      120: { rad: "2π/3",  sin: "√3/2",  cos: "-1/2",  tan: "-√3" },
+      135: { rad: "3π/4",  sin: "√2/2",  cos: "-√2/2", tan: "-1" },
+      150: { rad: "5π/6",  sin: "1/2",   cos: "-√3/2", tan: "-1/√3" },
+      165: { rad: "11π/12",sin: "約0.26", cos: "約-0.97",tan: "約-0.27" },
+      180: { rad: "π",     sin: "0",     cos: "-1",    tan: "0" },
+      195: { rad: "13π/12",sin: "約-0.26",cos: "約-0.97",tan: "約0.27" },
+      210: { rad: "7π/6",  sin: "-1/2",  cos: "-√3/2", tan: "1/√3" },
+      225: { rad: "5π/4",  sin: "-√2/2", cos: "-√2/2", tan: "1" },
+      240: { rad: "4π/3",  sin: "-√3/2", cos: "-1/2",  tan: "√3" },
+      255: { rad: "17π/12",sin: "約-0.97",cos: "約-0.26",tan: "約3.73" },
+      270: { rad: "3π/2",  sin: "-1",    cos: "0",     tan: "定義なし" },
+      285: { rad: "19π/12",sin: "約-0.97",cos: "約0.26", tan: "約-3.73" },
+      300: { rad: "5π/3",  sin: "-√3/2", cos: "1/2",   tan: "-√3" },
+      315: { rad: "7π/4",  sin: "-√2/2", cos: "√2/2",  tan: "-1" },
+      330: { rad: "11π/6", sin: "-1/2",  cos: "√3/2",  tan: "-1/√3" },
+      345: { rad: "23π/12",sin: "約-0.26",cos: "約0.97", tan: "約-0.27" },
+      360: { rad: "2π",    sin: "0",     cos: "1",     tan: "0" }
+    };
+
+    function drawUnitCircle(deg) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = 112;
+      const rad = (deg * Math.PI) / 180;
+      const px = cx + r * Math.cos(rad);
+      const py = cy - r * Math.sin(rad);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 軸
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(16, cy);
+      ctx.lineTo(w - 16, cy);
+      ctx.moveTo(cx, 16);
+      ctx.lineTo(cx, h - 16);
+      ctx.stroke();
+
+      // 単位円
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // cos (横線)
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, cy);
+      ctx.stroke();
+
+      // sin (縦線)
+      ctx.strokeStyle = "#e11d48";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(px, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      // 動径
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      // 角度の弧
+      if (deg > 0) {
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, -rad, true);
+        ctx.stroke();
+      }
+
+      // 点P
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ラベル
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("1", cx + r + 6, cy + 4);
+      ctx.fillText("-1", cx - r - 18, cy + 4);
+      ctx.fillText("1", cx + 5, cy - r - 6);
+      ctx.fillText("-1", cx + 5, cy + r + 14);
+
+      const info = exactTable[deg] || {
+        rad: `${deg}°`,
+        sin: Math.sin(rad).toFixed(2),
+        cos: Math.cos(rad).toFixed(2),
+        tan: Math.abs(Math.cos(rad)) < 1e-6 ? "定義なし" : Math.tan(rad).toFixed(2)
+      };
+
+      angleOut.textContent = `${deg}° / ${info.rad}`;
+      sinOut.textContent = `${info.sin} (${Math.sin(rad).toFixed(2)})`;
+      cosOut.textContent = `${info.cos} (${Math.cos(rad).toFixed(2)})`;
+      tanOut.textContent =
+        info.tan === "定義なし" ? "定義なし" : `${info.tan} (${Math.tan(rad).toFixed(2)})`;
+    }
+
+    slider.addEventListener("input", () => drawUnitCircle(Number(slider.value)));
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const deg = Number(btn.dataset.deg);
+        slider.value = deg;
+        drawUnitCircle(deg);
+      });
+    });
+
+    drawUnitCircle(30);
+
+    // 4択問題データ
+    const allQuestions = [
+      // Step1: 弧度法
+      {
+        stage: "radian",
+        q: "180° を弧度法（ラジアン）で表すとどれ？",
+        choices: ["π", "2π", "π/2", "π/3"],
+        answer: 0,
+        note: "半周（180°）が π、1周（360°）が 2π です。"
+      },
+      {
+        stage: "radian",
+        q: "60° を弧度法で表すとどれ？",
+        choices: ["π/3", "π/6", "π/4", "2π/3"],
+        answer: 0,
+        note: "180° ÷ 3 = 60° なので π/3 です。"
+      },
+      {
+        stage: "radian",
+        q: "3π/4 を度数法（°）で表すとどれ？",
+        choices: ["135°", "120°", "150°", "225°"],
+        answer: 0,
+        note: "π/4 が 45° なので、45° × 3 = 135° です。"
+      },
+      {
+        stage: "radian",
+        q: "5π/6 を度数法（°）で表すとどれ？",
+        choices: ["150°", "120°", "210°", "300°"],
+        answer: 0,
+        note: "π/6 が 30° なので、30° × 5 = 150° です。"
+      },
+      // Step2: 値
+      {
+        stage: "value",
+        q: "sin(π/6) の値はどれ？",
+        choices: ["1/2", "√3/2", "√2/2", "1/√3"],
+        answer: 0,
+        note: "π/6（30°）の高さ（y座標）は 1/2 です。"
+      },
+      {
+        stage: "value",
+        q: "cos(2π/3) の値はどれ？",
+        choices: ["-1/2", "1/2", "-√3/2", "√3/2"],
+        answer: 0,
+        note: "2π/3（120°）は単位円の左側（第2象限）なので cos はマイナスになり、-1/2 です。"
+      },
+      {
+        stage: "value",
+        q: "tan(3π/4) の値はどれ？",
+        choices: ["-1", "1", "-√3", "-1/√3"],
+        answer: 0,
+        note: "3π/4（135°）は sin = √2/2, cos = -√2/2 なので、tan = sin/cos = -1 です。"
+      },
+      {
+        stage: "value",
+        q: "sin(4π/3) の値はどれ？",
+        choices: ["-√3/2", "√3/2", "-1/2", "1/2"],
+        answer: 0,
+        note: "4π/3（240°）は単位円の下側（第3象限）なので sin はマイナスになり、-√3/2 です。"
+      },
+      {
+        stage: "value",
+        q: "cos π の値はどれ？",
+        choices: ["-1", "0", "1", "-1/2"],
+        answer: 0,
+        note: "π（180°）は単位円の左端（x = -1, y = 0）なので cos π = -1 です。"
+      },
+      // Step3: 相互関係・方程式
+      {
+        stage: "eq",
+        q: "0 ≦ θ < 2π のとき、sin θ = 1/2 を満たす θ はどれ？",
+        choices: ["π/6, 5π/6", "π/3, 2π/3", "π/6, 11π/6", "π/4, 3π/4"],
+        answer: 0,
+        note: "高さ（y座標）が 1/2 になるのは、右上の π/6（30°）と左上の 5π/6（150°）です。"
+      },
+      {
+        stage: "eq",
+        q: "0 ≦ θ < 2π のとき、cos θ = -1/2 を満たす θ はどれ？",
+        choices: ["2π/3, 4π/3", "π/3, 5π/3", "5π/6, 7π/6", "3π/4, 5π/4"],
+        answer: 0,
+        note: "横の位置（x座標）が -1/2 になるのは、左上の 2π/3（120°）と左下の 4π/3（240°）です。"
+      },
+      {
+        stage: "eq",
+        q: "sin θ = 3/5（0 < θ < π/2）のとき、cos θ の値はどれ？",
+        choices: ["4/5", "2/5", "3/4", "-4/5"],
+        answer: 0,
+        note: "sin²θ + cos²θ = 1 より cos²θ = 1 - 9/25 = 16/25。第1象限なので cos θ = 4/5 です。"
+      }
+    ];
+
+    let currentStage = "all";
+    let quizPool = [];
+    let qIdx = 0;
+    let qScore = 0;
+    let locked = false;
+
+    const qProgress = document.getElementById("qProgress");
+    const qScoreEl = document.getElementById("qScore");
+    const qText = document.getElementById("qText");
+    const qChoices = document.getElementById("qChoices");
+    const qFeedback = document.getElementById("qFeedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const quizPlay = document.getElementById("quizPlay");
+    const quizEnd = document.getElementById("quizEnd");
+    const endScore = document.getElementById("endScore");
+    const endMsg = document.getElementById("endMsg");
+    const retryBtn = document.getElementById("retryBtn");
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function initQuiz() {
+      const filtered =
+        currentStage === "all"
+          ? allQuestions
+          : allQuestions.filter((item) => item.stage === currentStage);
+
+      quizPool = shuffle(filtered).map((item) => {
+        const correctStr = item.choices[item.answer];
+        const mixed = shuffle(item.choices);
+        return {
+          q: item.q,
+          choices: mixed,
+          answerIdx: mixed.indexOf(correctStr),
+          correctStr,
+          note: item.note
+        };
+      });
+
+      qIdx = 0;
+      qScore = 0;
+      quizPlay.classList.remove("hidden");
+      quizEnd.classList.add("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      locked = false;
+      const item = quizPool[qIdx];
+      qProgress.textContent = `第 ${qIdx + 1} 問 / 全 ${quizPool.length} 問`;
+      qScoreEl.textContent = `正解：${qScore}`;
+      qText.textContent = item.q;
+      qFeedback.className = "feedback";
+      qFeedback.textContent = "";
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = qIdx === quizPool.length - 1 ? "結果を見る" : "次の問題へ";
+
+      qChoices.innerHTML = "";
+      item.choices.forEach((choice, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = choice;
+        btn.addEventListener("click", () => selectAnswer(i));
+        qChoices.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx) {
+      if (locked) return;
+      locked = true;
+      const item = quizPool[qIdx];
+      const btns = qChoices.querySelectorAll(".choice-btn");
+
+      btns.forEach((b, i) => {
+        if (i === item.answerIdx) b.classList.add("correct");
+        else if (i === idx) b.classList.add("wrong");
+      });
+
+      if (idx === item.answerIdx) {
+        qScore++;
+        qScoreEl.textContent = `正解：${qScore}`;
+        qFeedback.className = "feedback show ok";
+        qFeedback.textContent = `⭕ 正解！ ${item.note}`;
+      } else {
+        qFeedback.className = "feedback show ng";
+        qFeedback.textContent = `❌ 不正解（正解：${item.correctStr}） ${item.note}`;
+      }
+
+      nextBtn.classList.remove("hidden");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (qIdx < quizPool.length - 1) {
+        qIdx++;
+        showQuestion();
+      } else {
+        quizPlay.classList.add("hidden");
+        quizEnd.classList.remove("hidden");
+        endScore.textContent = `${qScore} / ${quizPool.length} 問正解`;
+        endMsg.textContent =
+          qScore === quizPool.length
+            ? "全問正解！基礎はバッチリです！"
+            : "「1. 動く単位円」で角度の場所を確認してからもう一度解くと定着します！";
+      }
+    });
+
+    retryBtn.addEventListener("click", initQuiz);
+
+    document.querySelectorAll(".stage-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".stage-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentStage = btn.dataset.stage;
+        initQuiz();
+      });
+    });
+
+    initQuiz();
+  </script>
+</body>
+</html>
